@@ -67,7 +67,11 @@ export class HomeSessionGuard implements CanActivate {
         httpOnly: true,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
-        path: '/customer/home',
+        // Production frontend reaches this controller through Vercel's /api
+        // rewrite, so /customer/home would not be sent on /api/customer/home.
+        // Use the site-wide path so the same booking session survives from
+        // seat hold through quote and order creation.
+        path: '/',
         maxAge: 30 * 86400000,
       });
       req.headers.cookie = COOKIE + '=' + token;
