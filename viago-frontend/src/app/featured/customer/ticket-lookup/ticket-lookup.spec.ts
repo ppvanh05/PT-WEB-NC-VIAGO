@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { EMPTY } from 'rxjs';
 import { AccountsApiService } from '../../../core/services/accounts-api.service';
 import { AuthModalService } from '../../../core/services/auth-modal.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -62,9 +63,9 @@ function build(current: ReturnType<typeof order> | null = null) {
     imports: [TicketLookup],
     providers: [
       { provide: AccountsApiService, useValue: { request: async () => ({ items: [], pagination: { totalPages: 1 } }) } },
-      { provide: AuthService, useValue: { isLoggedIn: () => false, currentUser: () => null } },
+      { provide: AuthService, useValue: { ready: Promise.resolve(), isLoggedIn: () => false, currentUser: () => null } },
       { provide: AuthModalService, useValue: { open: () => {}, close: () => {}, mode: () => 'login' } },
-      { provide: Router, useValue: { navigate: () => Promise.resolve(true), navigateByUrl: () => Promise.resolve(true) } },
+      { provide: Router, useValue: { events: EMPTY, navigate: () => Promise.resolve(true), navigateByUrl: () => Promise.resolve(true) } },
     ],
   });
   const page = TestBed.createComponent(TicketLookup).componentInstance;
@@ -73,6 +74,23 @@ function build(current: ReturnType<typeof order> | null = null) {
 }
 
 describe('Customer ticket lookup', () => {
+  it('renders an enabled cancellation button for an eligible database ticket', () => {
+    build();
+    const fixture = TestBed.createComponent(TicketLookup);
+    const page = fixture.componentInstance;
+    page.currentOrder = order({ FromDb: true, ...departure(18) }) as never;
+    page.currentStep = 'results';
+    fixture.detectChanges();
+    const button = [...fixture.nativeElement.querySelectorAll('button')]
+      .find((node: HTMLButtonElement) => node.textContent?.includes('Hủy vé này')) as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    expect(button.disabled).toBe(false);
+    button.click();
+    fixture.detectChanges();
+    expect(page.showCancelModal).toBe(true);
+    fixture.destroy();
+  });
+
   it('refunds everything more than a day before departure and half inside the last day', () => {
     expect(build(order({ ...departure(48) })).getRefundPercentage()).toBe(100);
     expect(build(order({ ...departure(25) })).getRefundPercentage()).toBe(100);

@@ -280,7 +280,7 @@
                   <span class="material-symbols-outlined text-base" aria-hidden="true">download</span> Tải vé
                 </app-button>
               <app-button variant="outline" class="lookup-action full-width" [disabled]="ticket.TrangThaiVe === 'Đã hủy' || ticket.TrangThaiVe === 'Chờ thanh toán'" (clicked)="openPrintModal(ticket)">Xem và in vé</app-button>
-              <app-button *ngIf="!currentOrder.FromDb" variant="danger" class="lookup-action full-width"
+              <app-button variant="danger" class="lookup-action full-width"
                   [disabled]="isTicketCancelDisabled(ticket)"
                   [title]="getCancelButtonTitle(ticket)"
                   (clicked)="openCancelModal(ticket)"
