@@ -29,8 +29,8 @@ export async function contentRequest<T>(
       ...options.headers,
     },
     signal: options.signal
-      ? AbortSignal.any([options.signal, AbortSignal.timeout(25000)])
-      : AbortSignal.timeout(25000),
+      ? AbortSignal.any([options.signal, AbortSignal.timeout(90000)])
+      : AbortSignal.timeout(90000),
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
   if (!/json/i.test(response.headers.get('content-type') || ''))
